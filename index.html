@@ -98,16 +98,42 @@ select option{background:#0B1914;color:var(--tx)}
 .st .big,.bal.pos{text-shadow:0 0 18px rgba(74,222,128,.5)}
 .tx{border-bottom:1px solid rgba(255,255,255,.07)}
 .foot button{background:rgba(11,25,20,.55)}
+
+/* ===== Pages, nav, calendar ===== */
+[hidden]{display:none!important}
+.page{height:calc(100% - 78px)}
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:10;display:flex;gap:4px;padding:6px;border-radius:99px;border:1px solid rgba(255,255,255,.16);border-top-color:rgba(255,255,255,.34);background:linear-gradient(150deg,rgba(255,255,255,.16),rgba(11,25,20,.55));box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 12px 30px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%)}
+.nav button{display:flex;align-items:center;gap:7px;padding:9px 16px;background:none;border:0;box-shadow:none;color:var(--mut)}
+.nav button.on{background:linear-gradient(180deg,#fff,#c9f7da);color:#06210F;font-weight:700;box-shadow:0 0 20px rgba(74,222,128,.5)}
+.nav .rst{font-size:12px;border-left:1px solid rgba(255,255,255,.15);border-radius:0 99px 99px 0;margin-left:2px;padding-left:14px}
+.cal{display:flex;flex-direction:column;gap:8px;padding:10px;min-height:0}
+.ch{display:flex;justify-content:space-between;align-items:center;padding:0 4px}
+.ch .big{font-size:34px;text-transform:uppercase}
+.cw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;color:var(--mut);font-size:11px;text-align:center}
+.cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:8px;flex:1;min-height:0}
+button.day{display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;text-align:left;gap:4px;padding:8px 10px;min-height:0;border-radius:18px;background:linear-gradient(150deg,rgba(255,255,255,.13),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 16px rgba(0,0,0,.25)}
+button.day:hover{background:linear-gradient(150deg,rgba(255,255,255,.22),rgba(74,222,128,.1))}
+button.day.today{border-color:var(--acc);box-shadow:0 0 18px rgba(74,222,128,.45),inset 0 1px 0 rgba(255,255,255,.3)}
+.dn{font:italic 700 22px var(--d);line-height:1}
+.dbar{height:5px;border-radius:99px;background:rgba(0,0,0,.3);overflow:hidden;display:block}
+.dbar i{display:block;height:100%;background:var(--acc);box-shadow:0 0 8px rgba(74,222,128,.7)}
+.dm{display:flex;justify-content:space-between;font-size:10px;color:var(--mut);min-height:12px}
+.dm b{font-weight:500}.dm em{font-style:normal;color:var(--acc)}
+.md{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:14px;background:rgba(5,12,9,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.mdc{width:min(420px,100%);max-height:88vh;overflow:auto}
+.mdc .st b{font-size:16px}
 @media (max-width:900px){
  html,body{height:auto}
- .grid{height:auto;grid-template-columns:1fr 1fr;grid-template-rows:none;grid-template-areas:"date date" "top water" "habits habits" "notes notes" "sleep sleep" "read streaks" "fin fin";padding-bottom:60px}
+ .grid{height:auto;grid-template-columns:1fr 1fr;grid-template-rows:none;grid-template-areas:"date date" "top water" "habits habits" "notes notes" "sleep sleep" "read streaks" "fin fin";padding-bottom:96px}
  .c{min-height:150px}.scroll{max-height:260px}
 }
 @media (max-width:520px){.grid{grid-template-columns:1fr;grid-template-areas:"date" "top" "water" "habits" "notes" "sleep" "read" "streaks" "fin"}.date{flex-direction:column;align-items:flex-start}}
+@media (max-width:900px){.cal{height:auto;padding-bottom:96px}.cg{grid-auto-rows:64px}}
+@media (max-width:520px){.cg,.cw{gap:4px}button.day{padding:6px;border-radius:12px}.dn{font-size:16px}.dm em{display:none}.dm{justify-content:center}.nav button{padding:9px 11px}.ch .big{font-size:26px}}
 </style>
 </head>
 <body>
-<main class="grid">
+<main class="grid page" id="p-today">
  <section class="c date">
   <div><div class="sub mono" id="wd"></div><div class="big" id="dt"></div><p id="mot"></p></div>
   <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="10"/><circle id="rg" cx="60" cy="60" r="52" fill="none" stroke="#4ADE80" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="transition:stroke-dashoffset .5s"/></svg><b id="pc">0%</b></div>
@@ -124,7 +150,17 @@ select option{background:#0B1914;color:var(--tx)}
   <form class="row" id="ff" style="flex-wrap:wrap"><input id="fa" type="number" step="0.01" min="0" placeholder="Сумма" style="width:90px;flex:1" required><select id="ft"><option value="e">Расход</option><option value="i">Доход</option></select><select id="fc"></select><button class="p" type="submit">Добавить</button></form>
   <div class="scroll" id="fl" style="margin-top:6px"></div></section>
 </main>
-<div class="foot"><button id="nd">Новый день</button></div>
+<section class="page cal" id="p-cal" hidden>
+ <div class="ch"><div class="big" id="cmt"></div><div class="row"><button data-cm="-1" aria-label="Предыдущий месяц">‹</button><button data-cm="1" aria-label="Следующий месяц">›</button></div></div>
+ <div class="cw mono"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
+ <div class="cg" id="cg"></div>
+</section>
+<nav class="nav" aria-label="Страницы">
+ <button data-pg="today"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="11" width="8" height="10" rx="2"/><rect x="3" y="14" width="8" height="7" rx="2"/></svg>Сегодня</button>
+ <button data-pg="cal"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Календарь</button>
+ <button id="nd" class="rst">Новый день</button>
+</nav>
+<div class="md" id="md" hidden><div class="c mdc" id="mdc"></div></div>
 <script>
 const K='lifeos_v1',tg=window.Telegram&&Telegram.WebApp;
 if(tg){try{tg.ready();tg.expand();tg.setHeaderColor('#0B1914');tg.setBackgroundColor('#0B1914')}catch(e){}}
@@ -133,16 +169,40 @@ const CATS=['Еда','Транспорт','Дом','Здоровье','Разв�
 const GW=8,GP=20;
 const def=()=>({day:today(),top:[{t:'',d:0},{t:'',d:0},{t:'',d:0}],water:0,pages:0,
  habits:[{n:'Тренировка 30 мин',d:0},{n:'Без телефона за час до сна',d:0},{n:'Планирование завтрашнего дня',d:0}],
- streaks:[{n:'Без скроллинга в кровати',v:0},{n:'Без сахара в будни',v:0}],notes:[],sleep:{},tx:[],cur:'EUR'});
+ streaks:[{n:'Без скроллинга в кровати',v:0},{n:'Без сахара в будни',v:0}],notes:[],sleep:{},tx:[],cur:'EUR',hist:{},plan:{}});
 let S;try{S=Object.assign(def(),JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){S=def()}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
-function resetDay(){S.day=today();S.top.forEach(x=>x.d=0);S.habits.forEach(x=>x.d=0);S.water=0;S.pages=0}
+function prog(){const it=[...S.top.map(x=>x.d),...S.habits.map(x=>x.d),S.water>=GW?1:0,S.pages>=GP?1:0];return Math.round(it.filter(Boolean).length/it.length*100)}
+function snap(){return{p:prog(),h:S.habits.filter(x=>x.d).length,ht:S.habits.length,t:S.top.filter(x=>x.d).length,w:S.water,pg:S.pages}}
+function resetDay(){S.hist[S.day]=snap();S.day=today();S.top.forEach(x=>x.d=0);S.habits.forEach(x=>x.d=0);S.water=0;S.pages=0}
 if(S.day!==today())resetDay();
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const CUR={EUR:'€',USD:'$',UAH:'₴'};
 const fmt=n=>Math.round(n).toLocaleString('ru-RU')+' '+(CUR[S.cur]||'€');
 const MOT=['Маленькие шаги складываются в большие результаты.','Сделай главное — остальное подождёт.','Ты строишь день, который тебе нравится.','Спокойно и по порядку.'];
 
+let page='today',cm=new Date(),selDay=null;cm.setDate(1);
+const stat=k=>k==today()?snap():S.hist[k];
+function setPage(){document.querySelectorAll('.page').forEach(x=>x.hidden=x.id!='p-'+page);document.querySelectorAll('[data-pg]').forEach(b=>b.classList.toggle('on',b.dataset.pg==page));$('nd').hidden=page!='today'}
+function renderCal(){
+ const y=cm.getFullYear(),m=cm.getMonth(),n=new Date(y,m+1,0).getDate(),off=(new Date(y,m,1).getDay()+6)%7,td=today(),mm=String(m+1).padStart(2,'0');
+ $('cmt').textContent=cm.toLocaleDateString('ru-RU',{month:'long',year:'numeric'});
+ let h='';for(let i=0;i<off;i++)h+='<div></div>';
+ for(let d=1;d<=n;d++){const k=y+'-'+mm+'-'+String(d).padStart(2,'0'),st=stat(k),pl=(S.plan[k]||[]).length;
+  h+=`<button class="day ${k==td?'today':''}" data-cd="${k}" aria-label="${d}"><span class="dn">${d}</span><span class="dbar"><i style="width:${st?st.p:0}%"></i></span><span class="dm mono"><b>${st?st.p+'%':''}</b><em>${'●'.repeat(Math.min(pl,3))}</em></span></button>`}
+ $('cg').innerHTML=h;
+ const md=$('md');if(!selDay){md.hidden=true;return}
+ const k=selDay,st=stat(k),pl=S.plan[k]||[],dd=new Date(k+'T12:00'),tx=S.tx.filter(t=>t.date==k),net=tx.reduce((a,t)=>a+(t.type=='i'?t.a:-t.a),0),sl=S.sleep[k];
+ const cell=(l,v)=>`<div class="st"><span class="sub">${l}</span><b class="mono">${v}</b></div>`;
+ md.hidden=false;
+ $('mdc').innerHTML=`<h2>${dd.toLocaleDateString('ru-RU',{weekday:'long'})}<span><button class="x" data-cl="1" aria-label="Закрыть">✕</button></span></h2>
+ <div class="big" style="font-size:34px;text-transform:uppercase;margin-bottom:10px">${dd.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}</div>
+ <div class="sgrid" style="flex:none;margin-bottom:10px">${st?cell('Прогресс',st.p+'%')+cell('Top 3',st.t+'/3')+cell('Привычки',st.h+'/'+st.ht)+cell('Вода',st.w+'/'+GW)+cell('Страницы',st.pg):''}${sl?cell('Сон',sl+' ч'):''}${tx.length?cell('Финансы',(net<0?'−':'+')+fmt(Math.abs(net))):''}</div>
+ ${st||sl||tx.length?'':'<div class="sub" style="margin-bottom:10px">За этот день нет записей.</div>'}
+ <div class="sub" style="margin-bottom:4px">План на день</div>
+ <form class="row" id="pf"><input id="pi" style="flex:1" placeholder="Дело или событие…" autocomplete="off"><button class="p" type="submit">+</button></form>
+ <div class="scroll" style="margin-top:6px">${pl.map((x,i)=>`<div class="chk"><span>${esc(x)}</span><button class="x" data-dp="${i}" aria-label="Удалить">✕</button></div>`).join('')}</div>`;
+}
 function render(){
  const d=new Date();
  $('wd').textContent=d.toLocaleDateString('ru-RU',{weekday:'long'});
@@ -177,7 +237,7 @@ function render(){
  const items=[...S.top.map(x=>x.d),...S.habits.map(x=>x.d),S.water>=GW?1:0,S.pages>=GP?1:0];
  const p=Math.round(items.filter(Boolean).length/items.length*100);
  $('pc').textContent=p+'%';$('rg').style.strokeDashoffset=326.7*(1-p/100);
- save();
+ renderCal();setPage();save();
 }
 document.addEventListener('click',e=>{
  const t=e.target.closest('button');if(!t)return;const D=t.dataset;
@@ -191,6 +251,11 @@ document.addEventListener('click',e=>{
  else if(t.id=='sp')S.sleep[today()]=Math.min(14,(S.sleep[today()]||0)+.5);
  else if(t.id=='sm')S.sleep[today()]=Math.max(0,(S.sleep[today()]||0)-.5);
  else if(t.id=='nd'){if(confirm('Начать новый день? Галочки, вода и страницы обнулятся. Серии, заметки и финансы останутся.'))resetDay()}
+ else if(D.pg){page=D.pg}
+ else if(D.cd){selDay=D.cd}
+ else if(D.cm){cm.setMonth(cm.getMonth()+ +D.cm)}
+ else if(D.cl){selDay=null}
+ else if(D.dp!=null){S.plan[selDay].splice(+D.dp,1)}
  else return;
  render();
 });
@@ -207,6 +272,8 @@ $('ff').onsubmit=e=>{e.preventDefault();const a=parseFloat($('fa').value);if(!(a
 const fcFill=()=>{$('fc').innerHTML=($('ft').value=='i'?['Зарплата','Подработка','Подарок','Прочее']:CATS).map(c=>`<option>${c}</option>`).join('')};
 $('cu').onchange=e=>{S.cur=e.target.value;render()};
 $('ft').onchange=fcFill;fcFill();
+document.addEventListener('submit',e=>{if(e.target.id!='pf')return;e.preventDefault();const v=$('pi').value.trim();if(!v)return;(S.plan[selDay]=S.plan[selDay]||[]).push(v);render();$('pi').focus()});
+$('md').addEventListener('click',e=>{if(e.target.id=='md'){selDay=null;render()}});
 render();
 </script>
 </body>
