@@ -130,11 +130,24 @@ button.day.today{border-color:var(--acc);box-shadow:0 0 18px rgba(74,222,128,.45
 @media (max-width:520px){.grid{grid-template-columns:1fr;grid-template-areas:"date" "top" "water" "habits" "notes" "sleep" "read" "streaks" "fin"}.date{flex-direction:column;align-items:flex-start}}
 @media (max-width:900px){.cal{height:auto;padding-bottom:96px}.cg{grid-auto-rows:64px}}
 @media (max-width:520px){.cg,.cw{gap:4px}button.day{padding:6px;border-radius:12px}.dn{font-size:16px}.dm em{display:none}.dm{justify-content:center}.nav button{padding:9px 11px}.ch .big{font-size:26px}}
+.st{overflow:hidden}
+.st input{width:100%;background:none;border:0;box-shadow:none;border-radius:0;padding:0}
+.st .row{flex-wrap:wrap;gap:6px}
+.st .row button{flex:1 1 auto;min-width:0;white-space:nowrap;padding:6px 8px;font-size:12px;text-align:center}
+.hi{position:absolute;top:12px;right:14px;z-index:1;max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:6px 14px;border-radius:99px;font:500 12px var(--m);border:1px solid rgba(255,255,255,.18);border-top-color:rgba(255,255,255,.36);background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.05));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 14px rgba(74,222,128,.2);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.date .ring{width:min(104px,100%);margin-top:30px}
+.streaks .sgrid{grid-template-columns:1fr;grid-auto-rows:minmax(0,1fr);overflow-y:auto;gap:6px}
+.streaks .st{flex-direction:row;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:16px}
+.streaks .sti{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.streaks .st .big{font-size:24px}
+.streaks .st .row{flex:none;flex-wrap:nowrap}
+.streaks .st .row button{flex:none;padding:5px 10px}
+@media (max-width:520px){.hi{position:static;align-self:flex-end;max-width:100%}.date .ring{margin-top:0}}
 </style>
 </head>
 <body>
 <main class="grid page" id="p-today">
- <section class="c date">
+ <section class="c date"><div class="hi" id="hi">Привет!</div>
   <div><div class="sub mono" id="wd"></div><div class="big" id="dt"></div><p id="mot"></p></div>
   <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="10"/><circle id="rg" cx="60" cy="60" r="52" fill="none" stroke="#4ADE80" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="transition:stroke-dashoffset .5s"/></svg><b id="pc">0%</b></div>
  </section>
@@ -147,7 +160,7 @@ button.day.today{border-color:var(--acc);box-shadow:0 0 18px rgba(74,222,128,.45
  <section class="c read"><h2>Чтение <span class="mono" id="rv"></span></h2><div class="bar"><i id="rb"></i></div><div class="row"><button data-p="5">+5</button><button data-p="10">+10</button><button data-p="-5">–5</button></div></section>
  <section class="c fin"><h2>Финансы <span class="row"><span class="sub" id="fm"></span><select id="cu" aria-label="Валюта" style="padding:3px 6px;font-size:12px"><option value="EUR">€ EUR</option><option value="USD">$ USD</option><option value="UAH">₴ UAH</option></select></span></h2>
   <div class="big bal mono" id="bal"></div><div class="sub mono" id="fio" style="margin:4px 0 8px"></div>
-  <form class="row" id="ff" style="flex-wrap:wrap"><input id="fa" type="number" step="0.01" min="0" placeholder="Сумма" style="width:90px;flex:1" required><select id="ft"><option value="e">Расход</option><option value="i">Доход</option></select><select id="fc"></select><button class="p" type="submit">Добавить</button></form>
+  <form class="row" id="ff" style="flex-wrap:wrap"><input id="fa" type="text" inputmode="decimal" autocomplete="off" placeholder="12.45" style="width:90px;flex:1" required><select id="ft"><option value="e">Расход</option><option value="i">Доход</option></select><select id="fc"></select><button class="p" type="submit">Добавить</button></form>
   <div class="scroll" id="fl" style="margin-top:6px"></div></section>
 </main>
 <section class="page cal" id="p-cal" hidden>
@@ -165,6 +178,7 @@ button.day.today{border-color:var(--acc);box-shadow:0 0 18px rgba(74,222,128,.45
 const K='lifeos_v1',tg=window.Telegram&&Telegram.WebApp;
 if(tg){try{tg.ready();tg.expand();tg.setHeaderColor('#0B1914');tg.setBackgroundColor('#0B1914')}catch(e){}}
 const $=s=>document.getElementById(s),today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+(()=>{const u=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;const n=u?(u.username?'@'+u.username:(u.first_name||'')):'';$('hi').textContent=n?'Привет, '+n:'Привет!'})();
 const CATS=['Еда','Транспорт','Дом','Здоровье','Развлечения','Прочее'];
 const GW=8,GP=20;
 const def=()=>({day:today(),top:[{t:'',d:0},{t:'',d:0},{t:'',d:0}],water:0,pages:0,
@@ -176,9 +190,10 @@ function prog(){const it=[...S.top.map(x=>x.d),...S.habits.map(x=>x.d),S.water>=
 function snap(){return{p:prog(),h:S.habits.filter(x=>x.d).length,ht:S.habits.length,t:S.top.filter(x=>x.d).length,w:S.water,pg:S.pages}}
 function resetDay(){S.hist[S.day]=snap();S.day=today();S.top.forEach(x=>x.d=0);S.habits.forEach(x=>x.d=0);S.water=0;S.pages=0}
 if(S.day!==today())resetDay();
+if(!S.streaks.some(x=>x.lang))S.streaks.push({n:'Изучение языка',v:0,lang:1});
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const CUR={EUR:'€',USD:'$',UAH:'₴'};
-const fmt=n=>Math.round(n).toLocaleString('ru-RU')+' '+(CUR[S.cur]||'€');
+const fmt=n=>(Math.round(n*100)/100).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+(CUR[S.cur]||'€');
 const MOT=['Маленькие шаги складываются в большие результаты.','Сделай главное — остальное подождёт.','Ты строишь день, который тебе нравится.','Спокойно и по порядку.'];
 
 let page='today',cm=new Date(),selDay=null;cm.setDate(1);
@@ -225,7 +240,7 @@ function render(){
  // reading
  $('rv').textContent=S.pages+'/'+GP+' стр.';$('rb').style.width=Math.min(S.pages/GP,1)*100+'%';
  // streaks
- $('sg').innerHTML=S.streaks.map((s,i)=>`<div class="st"><input data-sn="${i}" value="${esc(s.n)}"><div class="big mono">${s.v}<span class="sub"> дн.</span></div><div class="row"><button class="p" data-s1="${i}">+1 день</button><button data-sr="${i}">Сбросить</button></div></div>`).join('');
+ $('sg').innerHTML=S.streaks.map((s,i)=>`<div class="st"><div class="sti"><input data-sn="${i}" value="${esc(s.n)}"><div class="big mono">${s.v}<span class="sub"> дн.</span></div></div><div class="row"><button class="p" data-s1="${i}">+1 день</button><button data-sr="${i}">Сбросить</button></div></div>`).join('');
  // finance
  const mk=today().slice(0,7),mt=S.tx.filter(t=>t.date.startsWith(mk));
  const inc=mt.filter(t=>t.type=='i').reduce((a,t)=>a+t.a,0),exp=mt.filter(t=>t.type=='e').reduce((a,t)=>a+t.a,0),b=inc-exp;
@@ -268,7 +283,7 @@ document.addEventListener('change',e=>{const D=e.target.dataset;
  else return;render();
 });
 $('nf').onsubmit=e=>{e.preventDefault();const v=$('ni').value.trim();if(v){S.notes.unshift(v);$('ni').value='';render()}};
-$('ff').onsubmit=e=>{e.preventDefault();const a=parseFloat($('fa').value);if(!(a>0))return;S.tx.push({id:Date.now(),a,type:$('ft').value,c:$('fc').value,date:today()});$('fa').value='';render()};
+$('ff').onsubmit=e=>{e.preventDefault();const a=Math.round(parseFloat($('fa').value.replace(/\s/g,'').replace(',','.'))*100)/100;if(!(a>0))return;S.tx.push({id:Date.now(),a,type:$('ft').value,c:$('fc').value,date:today()});$('fa').value='';render()};
 const fcFill=()=>{$('fc').innerHTML=($('ft').value=='i'?['Зарплата','Подработка','Подарок','Прочее']:CATS).map(c=>`<option>${c}</option>`).join('')};
 $('cu').onchange=e=>{S.cur=e.target.value;render()};
 $('ft').onchange=fcFill;fcFill();
